@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-FileCopyrightText: linic <linic@hotmail.ca>
+
+# GitLab Pages: serves site/. docs/publishing.md has the one setting to
+# change on GitLab.
+
+pages:
+  stage: deploy
+  image: alpine:latest
+  script:
+    # GitLab serves the folder named public.
+    - cp -r site public
+  artifacts:
+    paths:
+      - public
+  rules:
+    # Only when the site changed, so that other pushes use no minutes.
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+      changes:
+        - site/**/*
+        - .gitlab-ci.yml
+    # Build > Pipelines > New pipeline: again, without a change.
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "web"

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     SPDX-FileCopyrightText: linic <linic@hotmail.ca> -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Welcome to linic’s repositories</title>
+<meta name="description" content="Tiny Core Linux for 32-bit PCs from the 486 up, rebuilt from source: a map of the repositories, what you can do with them, and a way to find each one.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<header>
+<a class="home" href="#top">linic’s repositories</a>
+<a href="#top">Map</a><a href="#all">All repositories</a><a href="#upgrade">Guide</a>
+<div class="find" role="search"><input id="search" type="search" autocomplete="off" placeholder="Find a repository, or a word like “game”" aria-label="Find a repository. Enter opens the first one"><ul id="hits" hidden></ul></div>
+</header>
+<main>
+<!-- First screen: what to do, the answer, and the map -->
+<div class="band top" id="top">
+<div>
+<h1>Small Linux for old PCs, taken apart</h1>
+<p class="lead">Tiny Core Linux is a whole system in about 20 MB. These repositories rebuild it from source, give it new programs, and test both, for 32-bit PCs from the 486 up.</p>
+<p class="ask">What would you like to do?</p>
+<nav class="tasks" aria-label="Things to do">
+<a href="#do-program">Put a program on an old PC</a>
+<a href="#do-docker">Try it now, without an old PC</a>
+<a href="#do-boot">Boot a rebuilt Tiny Core</a>
+<a href="#do-package">Package a program for Tiny Core</a>
+<a href="#do-core">Build a system of your own</a>
+<a href="#do-test">Test something in an emulated PC</a>
+<a href="#do-connect">Connect a package to its test</a>
+</nav>
+<div id="answer" aria-live="polite">
+<article id="how" class="on"><h2>How to read the picture</h2><p>At the top is the old PC. Under it is what it runs, then what that is made of. Select any name to see what the repository does and what it connects to. Or pick something to do, and its path lights up.</p></article>
+<article id="repo"></article>
+<article id="do-program" data-path="tcz-pointer-mirror tcz-pointer-fetch-tcz pointer-mirrors-tcz gurk-tcz vidpub-tcz xournalpp-tcz" data-screen="tc@box:~$ tce-load -wi gurk
+gurk.tcz: OK
+tc@box:~$ gurk">
+<h2>Put a program on an old PC</h2>
+<p>The PC already runs Tiny Core 17.x. You have two ways.</p>
+<ol><li><b>From the mirror.</b> gurk and vidpub are there. <a href="https://linichotmailca.gitlab.io/tcz-pointer-mirror/">Set the mirror up once</a>, then:<div class="code"><pre>tce-load -wi gurk</pre></div></li>
+<li><b>From a release.</b> For the others: open the program’s GitLab page, then Deploy, Releases. Put its files in the folder below, and load it with what it depends on:<div class="code"><pre>cd /etc/sysconfig/tcedir/optional
+tce-load -w $(sed 's/\.tcz$//' xournalpp.tcz.dep)
+tce-load -i xournalpp</pre></div></li>
+</ol>
+</article>
+
+<article id="do-docker" data-path="docker-millicore millicore" data-screen="$ docker run ... millicore
+BusyBox v1.38.0
+/ #">
+<h2>Try it now, without an old PC</h2>
+<p>You need Docker on any PC of today. One command, and you’re in:</p>
+<div class="code"><pre>docker run -it --rm --platform linux/386 linichotmailca/millicore:17.1-1-x86</pre></div>
+<p>It’s a Tiny Core system rebuilt from source. Type <code>exit</code> to leave, and nothing stays behind.</p>
+</article>
+
+<article id="do-boot" data-path="millicore unofficial-microcore picocore tcl-core-560z" data-screen="   ( &#x27;&gt;&#x27;)
+  /) TC (\   Core is distributed
+ (/-_--_-\)  with ABSOLUTELY NO WARRANTY.
+tc@box:~$">
+<h2>Boot a rebuilt Tiny Core</h2>
+<ol><li><a href="https://gitlab.com/linichotmailca/millicore/-/releases">Open millicore’s releases</a> and download <code>rootfs.gz</code>, <code>modules.gz</code> and <code>vmlinuz</code>.</li>
+<li>Look at it in an emulator first:<div class="code"><pre>cat rootfs.gz modules.gz &gt; core.gz
+qemu-system-i386 -cpu pentium -m 256 -kernel vmlinuz -initrd core.gz</pre></div></li>
+<li>On a real PC, those files take the place of Tiny Core’s own <code>core.gz</code> and <code>vmlinuz</code>. Keep the old ones.</li>
+</ol>
+<p>For a 486, take unofficial-microcore. For a ThinkPad 560Z, tcl-core-560z.</p>
+</article>
+
+<article id="do-package" data-path="tcz-kit ripgrep-tcz tidepool-tcz docker-unofficial-microcore" data-screen="$ make check
+tcz-check: foo: all checks
+passed.">
+<h2>Package a program for Tiny Core</h2>
+<ol><li>Start from the kit’s small example:<div class="code"><pre>git clone https://gitlab.com/linichotmailca/tcz-kit.git
+cp -r tcz-kit/examples/hello foo-tcz
+cd foo-tcz &amp;&amp; git init
+git submodule add https://gitlab.com/linichotmailca/tcz-kit.git kit</pre></div></li>
+<li>Build it and check it, on Debian or Ubuntu:<div class="code"><pre>make -C kit host-setup   # once, uses sudo
+make check</pre></div></li>
+<li>Change <code>config.mk</code> and the <code>stage</code> part of the Makefile to your program. <a href="https://gitlab.com/linichotmailca/tcz-kit/-/blob/main/docs/writing-a-package.md">Writing a package</a> takes you through it.</li>
+<li>Read a real one: ripgrep-tcz for a command, tidepool-tcz for a program with a window.</li>
+</ol>
+</article>
+
+<article id="do-core" data-path="core-kit core-toolchain unofficial-microcore pieces" data-screen="$ make
+1874 entries expected,
+1874 built
+0 problem(s)">
+<h2>Build a system of your own</h2>
+<ol><li>Put one together from Tiny Core’s own files, cut in 20 pieces. It takes about a minute:<div class="code"><pre>git clone --recurse-submodules \
+  https://gitlab.com/linichotmailca/unofficial-microcore.git
+cd unofficial-microcore
+make OFFICIAL_PIECES="$(cat kit/reference/17.1/pieces.order)"</pre></div></li>
+<li>Clone <a href="#pieces">one of the pieces</a> beside it, run <code>make</code> there, and take its name off that list. Now one part is yours.</li>
+<li><a href="https://gitlab.com/linichotmailca/core-kit#readme">core-kit’s README</a> explains variants, versions and releases.</li>
+</ol>
+</article>
+
+<article id="do-test" data-path="qemu-lab" data-screen="system: TinyCoreLinux 17.1
+kernel: Linux 6.18.35
+model name: Pentium III
+exit status: 0">
+<h2>Test something in an emulated PC</h2>
+<p>qemu-lab boots Tiny Core, asks it one question and brings the answer back. This is how it starts:</p>
+<div class="code"><pre>git clone https://gitlab.com/linichotmailca/qemu-lab.git &amp;&amp; cd qemu-lab
+tinycore/download.sh
+boot/qemu.sh -m pentium3-128mb cache/tinycore/vmlinuz \
+  cache/tinycore/core.gz tests/probes/who</pre></div>
+<p>Its guide starts with one QEMU command and ends with films of a program, sound included.</p>
+</article>
+
+<article id="do-connect" data-path="tcz-kit core-kit qemu-lab mozart-tcz unofficial-microcore" data-screen="$ make test
+foo.tcz: OK
+exit status: 0">
+<h2>Connect a package to its test</h2>
+<p>The kits fill a folder. qemu-lab boots what is in it. Neither knows the other: a few lines in your Makefile join them.</p>
+<p><a class="big" href="#upgrade">Open the guide</a></p>
+</article>
+
+
+</div>
+</div>
+<div class="map" id="map" role="group" aria-label="The PC and the repositories behind each part of it">
+<div class="pc"><div class="lid"><pre class="screen" id="screen">tc@box:~$ tce-load -wi gurk
+gurk.tcz: OK
+tc@box:~$ _</pre></div><div class="deck"></div></div>
+<p class="via">gets its programs through</p><p class="via">starts from</p>
+<div class="st" data-chips="mirror"><h3>The mirror</h3></div>
+<div class="st" data-chips="systems"><h3>Systems</h3></div>
+<p class="via">which points to releases of</p><p class="via">joined from</p>
+<div class="st" data-chips="programs"><h3>Programs</h3></div>
+<div class="st" data-chips="pieces"><h3>20 pieces</h3></div>
+<div class="st bench"><a href="#tcz-kit">tcz-kit</a><p>packs and checks each program</p></div>
+<div class="st bench"><a href="#core-kit">core-kit</a><p>compiles the pieces and joins them</p></div>
+<p class="via wide">to be tested, both sides boot on</p>
+<div class="st wide"><h3>The test bench</h3><a href="#qemu-lab">qemu-lab</a><p class="room">an emulated PC: a 486, a Pentium, a ThinkPad’s sound chip</p></div>
+<div class="st gap" data-chips="compilers"><h3>Compilers for old processors</h3></div>
+<div class="st gap" data-chips="images"><h3>The systems, in Docker</h3></div>
+</div>
+</div>
+
+<!-- Words -->
+<div class="band words"><h2>Eight words you’ll meet</h2><dl>
+<div><dt>Tiny Core</dt><dd>A Linux of about 20 MB that loads itself into memory. It still runs on a 486.</dd></div>
+<div><dt>Extension, .tcz</dt><dd>A program in one file. <code>tce-load</code> adds it while the PC runs.</dd></div>
+<div><dt>vmlinuz</dt><dd>The kernel: it talks to the hardware.</dd></div>
+<div><dt>core.gz</dt><dd>Everything else a system needs to start, in one archive. <code>rootfs.gz</code> and <code>modules.gz</code> are its two halves.</dd></div>
+<div><dt>Piece</dt><dd>One part of core.gz, such as busybox, compiled in a repository of its own.</dd></div>
+<div><dt>Kit</dt><dd>The work that is the same for every package or every piece, kept once. The others include it as a git submodule, in <code>kit/</code>.</dd></div>
+<div><dt>486, Pentium, Pentium II</dt><dd>Processors of 1989, 1993 and 1997. Newer programs often crash on them, because they use instructions that came later.</dd></div>
+<div><dt>Pointer</dt><dd>A small signed note that says where a file is and what it must contain.</dd></div>
+</dl></div>
+
+<!-- The directory. It is the only list of repositories: the map and the search
+     are made from it by script.js. One <li> per repository:
+       id           its name (old-NAME where a piece has the same one)
+       data-uses    what it is made with: names of other repositories, or
+                    "pieces" for the 20 pieces
+       data-words   more words to find it by
+       <small>      the oldest processor it runs on
+     docs/page.md says how to add one. -->
+<div class="band dir" id="all"><h2>All <span id="count">the</span> repositories</h2>
+
+<section>
+<h3>Programs</h3>
+<p class="sub">Each makes one program into an extension for Tiny Core 17.x.</p>
+<ul class="rows" data-group="programs">
+<li id="gurk-tcz" data-uses="tcz-kit rust-i486 docker-unofficial-microcore" data-words="chat message client">
+  <b><a href="https://gitlab.com/linichotmailca/gurk-tcz">gurk-tcz</a></b>
+  <p>Signal, in a terminal.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/gurk-tcz">GitLab</a> <a href="https://github.com/linic/gurk-tcz">GitHub</a></span>
+</li>
+<li id="chawan-tcz" data-uses="tcz-kit docker-unofficial-microcore" data-words="internet www cha html">
+  <b><a href="https://gitlab.com/linichotmailca/chawan-tcz">chawan-tcz</a></b>
+  <p>A web browser for the terminal, with its own CSS and JavaScript.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/chawan-tcz">GitLab</a></span>
+</li>
+<li id="vidpub-tcz" data-uses="tcz-kit rust-i486" data-words="youtube upload publish">
+  <b><a href="https://gitlab.com/linichotmailca/vidpub-tcz">vidpub-tcz</a></b>
+  <p>Uploads a video to your own YouTube channel.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/vidpub-tcz">GitLab</a> <a href="https://github.com/linic/vidpub-tcz">GitHub</a></span>
+</li>
+<li id="xournalpp-tcz" data-uses="tcz-kit docker-unofficial-microcore" data-words="pdf annotate pen xournal++">
+  <b><a href="https://gitlab.com/linichotmailca/xournalpp-tcz">xournalpp-tcz</a></b>
+  <p>Handwritten notes, and notes on PDF files.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/xournalpp-tcz">GitLab</a></span>
+</li>
+<li id="tidepool-tcz" data-uses="tcz-kit rust-i486" data-words="music instrument sound toy">
+  <b><a href="https://gitlab.com/linichotmailca/tidepool-tcz">tidepool-tcz</a></b>
+  <p>A musical pool of water: click it and it rings.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/tidepool-tcz">GitLab</a></span>
+</li>
+<li id="mozart-tcz" data-uses="tcz-kit qemu-lab" data-words="music midi timidity score piano">
+  <b><a href="https://gitlab.com/linichotmailca/mozart-tcz">mozart-tcz</a></b>
+  <p>A Mozart minuet, typed from his manuscript, and a command that plays it.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/mozart-tcz">GitLab</a> <a href="https://github.com/linic/mozart-tcz">GitHub</a></span>
+</li>
+<li id="crispy-doom-tcz" data-uses="tcz-kit sdl2-tcz docker-unofficial-microcore" data-words="game freedoom">
+  <b><a href="https://gitlab.com/linichotmailca/crispy-doom-tcz">crispy-doom-tcz</a></b>
+  <p>Doom, with an engine close to the original.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/crispy-doom-tcz">GitLab</a></span>
+</li>
+<li id="vanilla-conquer-tcz" data-uses="tcz-kit docker-unofficial-microcore" data-words="game command conquer strategy">
+  <b><a href="https://gitlab.com/linichotmailca/vanilla-conquer-tcz">vanilla-conquer-tcz</a></b>
+  <p>Red Alert and Tiberian Dawn, with the free Red Alert demo.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/vanilla-conquer-tcz">GitLab</a></span>
+</li>
+<li id="gh-tcz" data-uses="tcz-kit git-tcz" data-words="github cli">
+  <b><a href="https://gitlab.com/linichotmailca/gh-tcz">gh-tcz</a></b>
+  <p>GitHub’s command line, gh.</p>
+  <small>Pentium II or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/gh-tcz">GitLab</a></span>
+</li>
+<li id="glab-tcz" data-uses="tcz-kit git-tcz" data-words="gitlab cli">
+  <b><a href="https://gitlab.com/linichotmailca/glab-tcz">glab-tcz</a></b>
+  <p>GitLab’s command line, glab.</p>
+  <small>Pentium II or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/glab-tcz">GitLab</a></span>
+</li>
+<li id="git-tcz" data-uses="tcz-kit docker-unofficial-microcore" data-words="version control">
+  <b><a href="https://gitlab.com/linichotmailca/git-tcz">git-tcz</a></b>
+  <p>A newer git, in place of Tiny Core’s.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/git-tcz">GitLab</a></span>
+</li>
+<li id="ripgrep-tcz" data-uses="tcz-kit rust-i486" data-words="grep find text rg">
+  <b><a href="https://gitlab.com/linichotmailca/ripgrep-tcz">ripgrep-tcz</a></b>
+  <p>Fast search through files, rg.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/ripgrep-tcz">GitLab</a></span>
+</li>
+<li id="rust-tcz" data-uses="tcz-kit rust-i486" data-words="compiler language cargo rustc">
+  <b><a href="https://gitlab.com/linichotmailca/rust-tcz">rust-tcz</a></b>
+  <p>Rust and cargo, on the old PC itself.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/rust-tcz">GitLab</a></span>
+</li>
+<li id="protoc-tcz" data-uses="tcz-kit docker-unofficial-microcore" data-words="protobuf google compiler">
+  <b><a href="https://gitlab.com/linichotmailca/protoc-tcz">protoc-tcz</a></b>
+  <p>The Protocol Buffers compiler.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/protoc-tcz">GitLab</a></span>
+</li>
+<li id="sdl2-tcz" data-uses="tcz-kit docker-unofficial-microcore" data-words="library graphics games">
+  <b><a href="https://gitlab.com/linichotmailca/sdl2-tcz">sdl2-tcz</a></b>
+  <p>SDL 2 without SSE, so that games start on a Pentium II.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/sdl2-tcz">GitLab</a></span>
+</li>
+<li id="poppler-tcz" data-uses="tcz-kit docker-unofficial-microcore" data-words="pdf library pdftotext">
+  <b><a href="https://gitlab.com/linichotmailca/poppler-tcz">poppler-tcz</a></b>
+  <p>A newer PDF library, with its programs.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/poppler-tcz">GitLab</a></span>
+</li>
+<li id="pcre2-tcz" data-uses="tcz-kit docker-unofficial-microcore" data-words="regex library">
+  <b><a href="https://gitlab.com/linichotmailca/pcre2-tcz">pcre2-tcz</a></b>
+  <p>Regular expressions, one library where Tiny Core has two.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/pcre2-tcz">GitLab</a></span>
+</li>
+<li id="kernel-modules-tcz" data-uses="tcz-kit millicore" data-words="drivers modules alsa wireless">
+  <b><a href="https://gitlab.com/linichotmailca/kernel-modules-tcz">kernel-modules-tcz</a></b>
+  <p>Drivers for millicore’s kernel: sound, Wi-Fi, file systems.</p>
+  <small>with millicore</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/kernel-modules-tcz">GitLab</a></span>
+</li>
+</ul>
+</section>
+
+<section>
+<h3>Whole systems</h3>
+<p class="sub">What a PC starts from.</p>
+<ul class="rows" data-group="systems">
+<li id="unofficial-microcore" data-uses="core-kit pieces qemu-lab" data-words="core.gz vmlinuz kernel lfs">
+  <b><a href="https://gitlab.com/linichotmailca/unofficial-microcore">unofficial-microcore</a></b>
+  <p>Tiny Core 17.1’s own system, every piece rebuilt from source. For comparing and learning: it keeps 17.1’s known security holes.</p>
+  <small>486 or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/unofficial-microcore">GitLab</a></span>
+</li>
+<li id="millicore" data-uses="core-kit pieces" data-words="rootfs.gz modules.gz vmlinuz kernel security sudo">
+  <b><a href="https://gitlab.com/linichotmailca/millicore">millicore</a></b>
+  <p>Tiny Core 17.1 with fixes, a newer kernel and newer tools. The one to use.</p>
+  <small>Pentium or newer</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/millicore">GitLab</a></span>
+</li>
+<li id="picocore" data-uses="core-kit pieces" data-words="small ram toshiba">
+  <b><a href="https://gitlab.com/linichotmailca/picocore">picocore</a></b>
+  <p>A smaller system for a Pentium with 32 MB. In progress, no release yet.</p>
+  <small>aims at a Pentium, 32 MB</small>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/picocore">GitLab</a></span>
+</li>
+<li id="tcl-core-560z" data-words="thinkpad ibm laptop sound kernel">
+  <b><a href="https://github.com/linic/tcl-core-560z">tcl-core-560z</a></b>
+  <p>A kernel and core.gz made for one laptop, the ThinkPad 560Z with 64 MB.</p>
+  <small>Pentium II</small>
+  <span class="go"><a href="https://github.com/linic/tcl-core-560z">GitHub</a></span>
+</li>
+</ul>
+</section>
+
+<section>
+<h3>Kits and test bench</h3>
+<p class="sub">What the others are made with.</p>
+<ul class="rows" data-group="kits">
+<li id="tcz-kit" data-uses="docker-unofficial-microcore" data-words="package extension build template submodule make publish release">
+  <b><a href="https://gitlab.com/linichotmailca/tcz-kit">tcz-kit</a></b>
+  <p>Makes and checks a Tiny Core extension: the part that is the same for every program.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/tcz-kit">GitLab</a> <a href="https://github.com/linic/tcz-kit">GitHub</a></span>
+</li>
+<li id="core-kit" data-uses="core-toolchain" data-words="core.gz build template submodule">
+  <b><a href="https://gitlab.com/linichotmailca/core-kit">core-kit</a></b>
+  <p>Compiles the pieces of a Tiny Core system, compares them with the official ones and puts them together.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/core-kit">GitLab</a></span>
+</li>
+<li id="qemu-lab" data-words="qemu emulator test film video 486 probe learn">
+  <b><a href="https://gitlab.com/linichotmailca/qemu-lab">qemu-lab</a></b>
+  <p>Boots all of it on an emulated PC: tests, films with sound, a 486 or a ThinkPad’s sound chip.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/qemu-lab">GitLab</a> <a href="https://github.com/linic/qemu-lab">GitHub</a></span>
+</li>
+</ul>
+</section>
+
+<section>
+<h3>Getting programs onto the PC</h3>
+<p class="sub">A mirror that anyone can check.</p>
+<ul class="rows" data-group="mirror">
+<li id="tcz-pointer-mirror" data-words="download mirror repository pages install">
+  <b><a href="https://gitlab.com/linichotmailca/tcz-pointer-mirror">tcz-pointer-mirror</a></b>
+  <p>The site where tce-load finds the programs. It holds signed notes that say where each file is, not the files.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/tcz-pointer-mirror">GitLab</a> <a href="https://github.com/linic/tcz-pointer-mirror">GitHub</a></span>
+</li>
+<li id="tcz-pointer-fetch-tcz" data-uses="tcz-kit tcz-pointer-mirror" data-words="download client install">
+  <b><a href="https://gitlab.com/linichotmailca/tcz-pointer-fetch-tcz">tcz-pointer-fetch-tcz</a></b>
+  <p>Teaches tce-load to follow those notes and check every download.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/tcz-pointer-fetch-tcz">GitLab</a> <a href="https://github.com/linic/tcz-pointer-fetch-tcz">GitHub</a></span>
+</li>
+<li id="pointer-mirrors-tcz" data-uses="tcz-kit tcz-pointer-mirror" data-words="trust key signature">
+  <b><a href="https://gitlab.com/linichotmailca/pointer-mirrors-tcz">pointer-mirrors-tcz</a></b>
+  <p>The list of mirrors that your PC trusts, with their keys.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/pointer-mirrors-tcz">GitLab</a> <a href="https://github.com/linic/pointer-mirrors-tcz">GitHub</a></span>
+</li>
+</ul>
+</section>
+
+<section>
+<h3>Docker images</h3>
+<p class="sub">The same systems, in a container.</p>
+<ul class="rows" data-group="images">
+<li id="docker-millicore" data-uses="millicore" data-words="container">
+  <b><a href="https://gitlab.com/linichotmailca/docker-millicore">docker-millicore</a></b>
+  <p>millicore as a Docker image.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/docker-millicore">GitLab</a></span>
+</li>
+<li id="docker-unofficial-microcore" data-uses="unofficial-microcore" data-words="container compile">
+  <b><a href="https://gitlab.com/linichotmailca/docker-unofficial-microcore">docker-unofficial-microcore</a></b>
+  <p>unofficial-microcore as a Docker image. The programs are compiled in it.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/docker-unofficial-microcore">GitLab</a></span>
+</li>
+<li id="docker-tcl-core-x86" data-words="container official">
+  <b><a href="https://gitlab.com/linichotmailca/docker-tcl-core-x86">docker-tcl-core-x86</a></b>
+  <p>Tiny Core’s own system as a Docker image, to compare with.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/docker-tcl-core-x86">GitLab</a> <a href="https://github.com/linic/docker-tcl-core-x86">GitHub</a></span>
+</li>
+</ul>
+</section>
+
+<section>
+<h3>Compilers</h3>
+<p class="sub">Today’s compilers, for processors of the 1990s.</p>
+<ul class="rows" data-group="compilers">
+<li id="core-toolchain" data-uses="core-kit" data-words="gcc binutils cross compiler">
+  <b><a href="https://gitlab.com/linichotmailca/core-toolchain">core-toolchain</a></b>
+  <p>The compiler for a 486 that every piece of the system is built with.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/core-toolchain">GitLab</a></span>
+</li>
+<li id="rust-i486" data-words="rust toolchain compiler">
+  <b><a href="https://github.com/linic/rust-i486">rust-i486</a></b>
+  <p>A Rust compiler whose programs run on a 486.</p>
+  <span class="go"><a href="https://github.com/linic/rust-i486">GitHub</a></span>
+</li>
+<li id="rust-i586" data-words="rust toolchain compiler">
+  <b><a href="https://github.com/linic/rust-i586">rust-i586</a></b>
+  <p>The same for a Pentium. rust-i486 came from it.</p>
+  <span class="go"><a href="https://github.com/linic/rust-i586">GitHub</a></span>
+</li>
+</ul>
+</section>
+
+<section>
+<h3 id="pieces">The 20 pieces of a system</h3>
+<p class="sub">Each one compiles one part of core.gz. You need them only to build a system yourself.</p>
+<p class="many">
+<a id="base-compilation" href="https://gitlab.com/linichotmailca/base-compilation">base</a>
+<a id="bcrypt-compilation" href="https://gitlab.com/linichotmailca/bcrypt-compilation">bcrypt</a>
+<a id="busybox-compilation" href="https://gitlab.com/linichotmailca/busybox-compilation">busybox</a>
+<a id="core-scripts-compilation" href="https://gitlab.com/linichotmailca/core-scripts-compilation">core-scripts</a>
+<a id="e2fsprogs-compilation" href="https://gitlab.com/linichotmailca/e2fsprogs-compilation">e2fsprogs</a>
+<a id="gcc-compilation" href="https://gitlab.com/linichotmailca/gcc-compilation">gcc</a>
+<a id="glibc-compilation" href="https://gitlab.com/linichotmailca/glibc-compilation">glibc</a>
+<a id="ldconfig-compilation" href="https://gitlab.com/linichotmailca/ldconfig-compilation">ldconfig</a>
+<a id="libxcrypt-compilation" href="https://gitlab.com/linichotmailca/libxcrypt-compilation">libxcrypt</a>
+<a id="linux-compilation" href="https://gitlab.com/linichotmailca/linux-compilation">linux</a>
+<a id="ncurses-compilation" href="https://gitlab.com/linichotmailca/ncurses-compilation">ncurses</a>
+<a id="pcmciautils-compilation" href="https://gitlab.com/linichotmailca/pcmciautils-compilation">pcmciautils</a>
+<a id="sudo-compilation" href="https://gitlab.com/linichotmailca/sudo-compilation">sudo</a>
+<a id="sysfsutils-compilation" href="https://gitlab.com/linichotmailca/sysfsutils-compilation">sysfsutils</a>
+<a id="syslinux-compilation" href="https://gitlab.com/linichotmailca/syslinux-compilation">syslinux</a>
+<a id="tc-misc-compilation" href="https://gitlab.com/linichotmailca/tc-misc-compilation">tc-misc</a>
+<a id="udev-compilation" href="https://gitlab.com/linichotmailca/udev-compilation">udev</a>
+<a id="util-linux-compilation" href="https://gitlab.com/linichotmailca/util-linux-compilation">util-linux</a>
+<a id="zlib-compilation" href="https://gitlab.com/linichotmailca/zlib-compilation">zlib</a>
+<a id="zsync-compilation" href="https://gitlab.com/linichotmailca/zsync-compilation">zsync</a>
+</p>
+</section>
+
+<section>
+<h3>Earlier work</h3>
+<p class="sub">Kept for reference.</p>
+<ul class="rows" data-group="earlier">
+<li id="facedebouc.sbs">
+  <b><a href="https://github.com/linic/facedebouc.sbs">facedebouc.sbs</a></b>
+  <p>linic’s site of how-to notes.</p>
+  <span class="go"><a href="https://github.com/linic/facedebouc.sbs">GitHub</a></span>
+</li>
+<li id="tcz.facedebouc.sbs">
+  <b><a href="https://github.com/linic/tcz.facedebouc.sbs">tcz.facedebouc.sbs</a></b>
+  <p>The first mirror, before the pointers.</p>
+  <span class="go"><a href="https://github.com/linic/tcz.facedebouc.sbs">GitHub</a></span>
+</li>
+<li id="tcl-core-rust-i586">
+  <b><a href="https://github.com/linic/tcl-core-rust-i586">tcl-core-rust-i586</a></b>
+  <p>Rust for a Pentium as an extension, before rust-tcz.</p>
+  <span class="go"><a href="https://github.com/linic/tcl-core-rust-i586">GitHub</a></span>
+</li>
+<li id="tcc">
+  <b><a href="https://github.com/linic/tcc">tcc</a></b>
+  <p>Scripts to rebuild Tiny Core’s sources by hand, before core-kit.</p>
+  <span class="go"><a href="https://github.com/linic/tcc">GitHub</a></span>
+</li>
+<li id="old-busybox-compilation">
+  <b><a href="https://github.com/linic/busybox-compilation">busybox-compilation</a></b>
+  <p>BusyBox for Tiny Core 15, before core-kit.</p>
+  <span class="go"><a href="https://github.com/linic/busybox-compilation">GitHub</a></span>
+</li>
+<li id="old-rootfs-compilation">
+  <b><a href="https://github.com/linic/rootfs-compilation">rootfs-compilation</a></b>
+  <p>An earlier rootfs.</p>
+  <span class="go"><a href="https://github.com/linic/rootfs-compilation">GitHub</a></span>
+</li>
+<li id="openssl-i586">
+  <b><a href="https://github.com/linic/openssl-i586">openssl-i586</a></b>
+  <p>OpenSSL for a Pentium, in Docker.</p>
+  <span class="go"><a href="https://github.com/linic/openssl-i586">GitHub</a></span>
+</li>
+<li id="cplusplus-samples">
+  <b><a href="https://github.com/linic/cplusplus-samples">cplusplus-samples</a></b>
+  <p>C++ sample programs.</p>
+  <span class="go"><a href="https://github.com/linic/cplusplus-samples">GitHub</a></span>
+</li>
+<li id="tce-load-hooks" data-words="download">
+  <b><a href="https://gitlab.com/linichotmailca/tce-load-hooks">tce-load-hooks</a></b>
+  <p>Lets tce-load download from other places and check other hashes, for Tiny Core 16.x.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/tce-load-hooks">GitLab</a></span>
+</li>
+<li id="tce-load-github-lfs" data-words="download mirror">
+  <b><a href="https://gitlab.com/linichotmailca/tce-load-github-lfs">tce-load-github-lfs</a></b>
+  <p>Downloads extensions from GitHub’s large file storage, through those hooks.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/tce-load-github-lfs">GitLab</a></span>
+</li>
+<li id="tce-load-sha512-validation" data-words="download check hash">
+  <b><a href="https://gitlab.com/linichotmailca/tce-load-sha512-validation">tce-load-sha512-validation</a></b>
+  <p>Checks a sha512 as well as the md5, through those hooks.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/tce-load-sha512-validation">GitLab</a></span>
+</li>
+<li id="mirror-enable-https" data-words="download mirror">
+  <b><a href="https://gitlab.com/linichotmailca/mirror-enable-https">mirror-enable-https</a></b>
+  <p>Moves a Tiny Core 16.x to its mirror’s https address.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/mirror-enable-https">GitLab</a></span>
+</li>
+<li id="quadrato-uno" data-words="framebuffer fb0 graphics">
+  <b><a href="https://gitlab.com/linichotmailca/quadrato-uno">quadrato-uno</a></b>
+  <p>A red square, drawn on the screen without X, in Rust.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/quadrato-uno">GitLab</a></span>
+</li>
+<li id="claudino" data-words="ai skill">
+  <b><a href="https://gitlab.com/linichotmailca/claudino">claudino</a></b>
+  <p>An experiment: Claude’s help with a Tiny Core laptop, over SSH.</p>
+  <span class="go"><a href="https://gitlab.com/linichotmailca/claudino">GitLab</a></span>
+</li>
+</ul>
+</section>
+
+</div>
+
+<!-- The guide, short. Every command here is also in docs/upgrading.md. -->
+<div class="band up" id="upgrade">
+<h2>Connect a package or a system to its test</h2>
+<p>A kit fills a folder. qemu-lab boots what is in it. They don’t know each other, so your repository has both as submodules, and its Makefile joins them. <a href="https://gitlab.com/linichotmailca/welcome/-/blob/main/docs/upgrading.md">The whole guide</a> has every setting and file that changed its name.</p>
+<div class="flow"><div><b>tcz-kit or core-kit</b>makes the files</div><i aria-hidden="true">→</i><div><b>a folder</b>build/out, with .tcz files, or build/boot, with vmlinuz and core.gz</div><i aria-hidden="true">→</i><div><b>qemu-lab</b>boots, tests and films them</div></div>
+<div class="two">
+<section><h3>A package, *-tcz</h3>
+<h4>The two submodules</h4>
+<div class="code"><pre>git -C kit fetch &amp;&amp; git -C kit checkout origin/main
+git submodule add https://gitlab.com/linichotmailca/qemu-lab.git qemu-lab</pre></div>
+<h4>In the Makefile, after kit/tcz.mk</h4>
+<div class="code"><pre># What qemu-lab gets: the folder of extensions that the kit made, their
+# names, and what to make before a boot. It also takes the kernel, core.gz
+# and official extensions that the kit downloaded, which deps-scan has just
+# checked, so that nothing is downloaded twice.
+QEMU_EXTENSIONS_DIR = $(OUT_DIR)
+QEMU_EXTENSIONS     = $(EXTENSIONS)
+QEMU_NEEDS          = check deps-scan tinycore
+QEMU_TINYCORE       = $(TC_CACHE)
+QEMU_LOCAL_DIRS     = $(LOCAL_DEP_DIRS) $(TCZ_CACHE)
+QEMU_VARIABLES      = TCZ_VERSION=$(VERSION)
+ifeq ($(wildcard qemu-lab/extensions.mk),)
+$(error qemu-lab/ is missing. Fetch it: git submodule update --init)
+endif
+include qemu-lab/extensions.mk</pre></div>
+<h4>In config.mk</h4>
+<div class="code"><pre># What has to pass before a release. Before: always the QEMU test.
+RELEASE_TESTS   = test
+# What only the test loads, for make deps-scan to look at too.
+DEPS_SCAN_EXTRA = $(TEST_DEPS)
+# For make host-setup: what qemu-lab needs on the build machine.
+HOST_PACKAGES   = qemu-system-x86 e2fsprogs ffmpeg python3</pre></div>
+<h4>xkeys, if your test types in a window</h4>
+<div class="code"><pre>TEST_XKEYS = yes</pre></div>
+<p>Then take xkeys.c out of your Dockerfile, .dockerignore, compile script and TEST_FILES.</p>
+<h4>Check</h4>
+<div class="code"><pre>make check        # the same .tcz md5 as before, or a reason why not
+make test
+make              # the whole release</pre></div>
+</section>
+<section><h3>A system</h3>
+<h4>The two submodules</h4>
+<div class="code"><pre>git -C kit fetch &amp;&amp; git -C kit checkout origin/main
+git submodule add https://gitlab.com/linichotmailca/qemu-lab.git qemu-lab</pre></div>
+<h4>In the Makefile, after kit/product.mk</h4>
+<div class="code"><pre># What qemu-lab gets: the folder with the kernel and core.gz, and what fills
+# it.
+QEMU_SYSTEM = $(BOOTABLE_DIR)
+QEMU_NEEDS  = bootable
+ifeq ($(wildcard qemu-lab/core.mk),)
+$(error qemu-lab/ is missing. Fetch it: git submodule update --init)
+endif
+include qemu-lab/core.mk</pre></div>
+<h4>In config.mk</h4>
+<div class="code"><pre>RELEASE_TESTS = boot</pre></div>
+<h3 class="later">Coming from tcz-kit 0.2</h3>
+<h4>Find what has another name now</h4>
+<div class="code"><pre>git grep -nE 'test-tools/xkeys|xkeys\.c|wav-check|WAV_CHECK|bin/tcz-qemu|bin/tcz-video'
+git grep -nE 'QEMU_RECORD|qemu-artifacts|qemu-audio\.wav|qemu-serial|qemu-frames|TC_BOOT_SOURCES'</pre></div>
+<table><tr><th>Before</th><th>Now</th></tr>
+<tr><td><code>tcz-wav-check</code></td><td><code>$(QEMU_HEARD)</code></td></tr>
+<tr><td><code>kit/bin/tcz-qemu</code></td><td><code>qemu-lab/boot/qemu.sh</code></td></tr>
+<tr><td><code>build/qemu-artifacts/</code></td><td><code>build/qemu-test/artifacts/</code></td></tr>
+<tr><td><code>QEMU_RECORD=yes</code></td><td><code>make qemu-video</code></td></tr>
+<tr><td><code>QEMU_RECORD_START</code></td><td><code>QEMU_VIDEO_START</code></td></tr></table>
+</section>
+</div></div>
+</main>
+<footer class="band"><p>The same page is on <a href="https://linichotmailca.gitlab.io/welcome/">GitLab Pages</a> and <a href="https://linic.github.io/welcome/">GitHub Pages</a>. Its source is on <a href="https://gitlab.com/linichotmailca/welcome">GitLab</a> and <a href="https://github.com/linic/welcome">GitHub</a>. It loads nothing from any other site, and without its script it is still a list of everything.</p></footer>
+</body>
+</html>

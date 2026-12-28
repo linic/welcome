@@ -1,0 +1,13 @@
+version = 1
+
+# What can't hold a header comment without showing it, and lists.
+[[annotations]]
+path = ["**/*.md", "tests/not-listed"]
+SPDX-License-Identifier = "GPL-2.0-or-later"
+SPDX-FileCopyrightText = "linic <linic@hotmail.ca>"
+
+# The font, from the package @fontsource-variable/archivo, unchanged.
+[[annotations]]
+path = "site/archivo*"
+SPDX-License-Identifier = "OFL-1.1"
+SPDX-FileCopyrightText = "2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)"

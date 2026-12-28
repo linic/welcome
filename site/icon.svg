@@ -1,0 +1,8 @@
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     SPDX-FileCopyrightText: linic <linic@hotmail.ca> -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<rect x="5" y="4" width="22" height="16" rx="2" fill="#2a2d2f"/>
+<rect x="8" y="7" width="16" height="10" fill="#7fd0ca"/>
+<path d="M2 21h28l-2 6H4z" fill="#dedbd0"/>
+<circle cx="16" cy="24" r="1.7" fill="#c8301c"/>
+</svg>
