@@ -50,6 +50,10 @@ that is missing in the other is found.
 
 ## Choices
 
+- **The notice comes first.** It says that this isn't the official project,
+  where that one is, and that LLMs wrote much of what is here. A visitor
+  should know this before a command, so it is above everything, and
+  `make check` fails without it.
 - **One list.** The map, the search and "Used by" are made from the directory.
   With a second list, one of them would be out of date sooner or later.
 - **No generator.** The files that you read are the files that are served.

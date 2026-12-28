@@ -64,6 +64,15 @@ function check(what, wrong) {
       .concat([...read("site/style.css").matchAll(/url\(([^)]*)\)/g)].map((m) => m[1].replace(/"/g, "")))
       .filter((file) => !fs.existsSync(path.join(top, "site", file))),
   );
+  // The first thing in the page, before any command.
+  const notice = page.querySelector("main > :first-child#notice");
+  check(
+    "the page starts with the notice: unofficial, the official site, LLMs",
+    [/not the official/, /LLM/, /mistakes/, /security holes/]
+      .filter((words) => !words.test(notice?.textContent))
+      .map(String)
+      .concat(notice?.querySelector('a[href="http://www.tinycorelinux.net/"]') ? [] : ["no link to the official site"]),
+  );
   // The guide is on the page, short, and in docs/, whole. A command that is
   // changed in one has to change in the other.
   const guide = read("docs/upgrading.md");

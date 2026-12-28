@@ -26,7 +26,7 @@ const accounts = [
   },
 ];
 const notListed = read("not-listed").split("\n").map((line) => line.replace(/\s*#.*/, "")).filter(Boolean);
-const links = [...new Set([...read("../site/index.html").matchAll(/href="(https:[^"#]*)/g)].map((m) => m[1]))];
+const links = [...new Set([...read("../site/index.html").matchAll(/href="(https?:[^"#]*)/g)].map((m) => m[1]))];
 
 let failures = 0;
 function fail(text) {
