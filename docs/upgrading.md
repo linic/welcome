@@ -224,11 +224,9 @@ Products:
 | millicore | `NFS_VERSIONS = 3 4`; `test/checks.sh`, `test/boot-log.txt`, README and CLAUDE.md name the old paths |
 | picocore | README names the old paths |
 
-tcz-pointer-mirror has no kit, but its `make video` takes `bin/tcz-qemu`,
-`bin/tcz-video` and `guest/` from a clone of tcz-kit beside it. tcz-kit 0.3.0
-has none of them. Give it a clone of the version before
-(`git worktree add ../tcz-kit-0.2 2bc7c98` in tcz-kit, then
-`make video KIT_DIR=../tcz-kit-0.2`), or write its script again on
-`qemu-lab/boot/qemu.sh` and `qemu-lab/film/film.sh`.
+tcz-pointer-mirror has no kit and no submodule, and changes nothing: its
+`make video` films with a clone of qemu-lab beside it. Its
+`tests/video/run.sh` is an example of `qemu-lab/film/film.sh` in a
+repository that isn't a package.
 
 tcl-core-560z has a boot script of its own, and changes nothing.
