@@ -8,7 +8,16 @@
 
 const fs = require("fs");
 const path = require("path");
-const { JSDOM } = require("jsdom");
+
+let JSDOM;
+try {
+  ({ JSDOM } = require("jsdom"));
+} catch (error) {
+  if (error.code !== "MODULE_NOT_FOUND") throw error;
+  console.error("page.js: no jsdom: sudo apt install node-jsdom");
+  console.error("With a node that isn't Debian's, also: NODE_PATH=/usr/share/nodejs make check");
+  process.exit(1);
+}
 
 const top = path.join(__dirname, "..");
 const read = (name) => fs.readFileSync(path.join(top, name), "utf8");
